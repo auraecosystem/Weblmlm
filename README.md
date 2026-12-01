@@ -49,3 +49,11 @@ This repository does not include LMLM model weights or the LMLM-Core inference r
 - [Mobile distribution](docs/mobile-distribution.md)
 - [Model manifest schema](models/manifest.schema.json)
 - [Existing build notes](docs/build.md)
+
+## Prompt library
+
+WebLMLM includes a reviewed APS-1.0 prompt registry snapshot. The gateway exposes `GET /v1/prompts`, `GET /v1/prompts/:id`, and `POST /v1/prompts/:id/render`. The TypeScript SDK provides `listPrompts`, `getPrompt`, and `renderPrompt`.
+
+Prompt rendering only substitutes declared variables. To run a rendered prompt, pass its `input` to `WebLMLM.generate()`. The configured LMLM-compatible provider remains responsible for inference; prompt metadata never grants tools or permissions.
+
+The source prompt library is maintained separately in [Awesome-ai-prompt](https://github.com/auraecosystem/Awesome-ai-prompt). WebLMLM vendors a reviewed registry snapshot so runtime operation does not depend on GitHub availability.
