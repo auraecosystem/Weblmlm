@@ -64,3 +64,9 @@ A single model build may not be suitable for all three targets. Build and valida
 - Make remote execution visible and opt-in where sensitive data may be involved.
 - Treat model output as untrusted text; render with text nodes, not `innerHTML`.
 - Apply origin restrictions and rate limits at the gateway.
+
+## Prompt intelligence layer
+
+WebLMLM consumes a versioned APS-1.0 registry snapshot from the Awesome-ai-prompt repository. The snapshot is vendored at `prompts/registry.json`; runtime does not fetch prompt content from a remote repository.
+
+The gateway supports prompt discovery, retrieval, and deterministic variable rendering. Rendering is a content operation, not inference. Callers pass the rendered input to the existing responses endpoint when they want model execution. Prompt text and variable values are untrusted input and do not authorize tools, change provider configuration, or bypass runtime policy.
