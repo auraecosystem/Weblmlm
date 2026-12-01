@@ -40,14 +40,12 @@ To enable remote LMLM inference, configure `LMLM_PROVIDER_URL` and optionally `L
 
 This repository does not include LMLM model weights or the LMLM-Core inference runtime. Browser-native APIs are optional adapters, not LMLM itself. The gateway returns an explicit `503 provider_not_configured` response until a real LMLM-compatible provider is connected.
 
-See [docs/architecture.md](docs/architecture.md) and the existing [docs/build.md](docs/build.md).
+## Documentation
 
-## Platform distribution
-
-See [mobile distribution](docs/mobile-distribution.md) for the Android, iOS and browser installation plan, and [model manifest schema](models/manifest.schema.json) for the artifact compatibility contract.
-
-## API and architecture
-
+- [Developer guide](docs/site/en/guide/index.md)
+- [Architecture](docs/architecture.md)
 - [HTTP API](docs/api.md)
-- [Architecture and execution policy](docs/architecture.md)
-- [Existing technical build notes](docs/build.md)
+- [Runtime integration contract](docs/runtime-integration.md)
+- [Mobile distribution](docs/mobile-distribution.md)
+- [Model manifest schema](models/manifest.schema.json)
+- [Existing build notes](docs/build.md)
