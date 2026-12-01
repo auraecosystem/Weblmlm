@@ -84,7 +84,8 @@ export class WebLMLM {
     if (filters.category) query.set("category", filters.category);
     if (filters.tag) query.set("tag", filters.tag);
     if (filters.provider) query.set("provider", filters.provider);
-    const suffix = query.size ? `?${query.toString()}` : "";
+    const encoded = query.toString();
+    const suffix = encoded ? `?${encoded}` : "";
     return this.request(`/prompts${suffix}`, { method: "GET" });
   }
 
