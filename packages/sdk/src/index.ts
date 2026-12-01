@@ -22,6 +22,36 @@ export interface WebLMLMResponse {
   [key: string]: unknown;
 }
 
+
+export interface PromptSummary {
+  id: string;
+  title: string;
+  version: string;
+  description: string;
+  category: string;
+  tags: string[];
+  providers: string[];
+  variables: Array<{ name: string; required?: boolean }>;
+  path: string;
+  sha256: string;
+}
+
+export interface PromptDocument extends PromptSummary {
+  body: string;
+}
+
+export interface RenderedPrompt {
+  id: string;
+  version: string;
+  input: string;
+}
+
+export interface PromptFilters {
+  category?: string;
+  tag?: string;
+  provider?: string;
+}
+
 export interface ModelList {
   models: Array<Record<string, unknown>>;
   note?: string;
@@ -47,6 +77,27 @@ export class WebLMLM {
 
   async listModels(): Promise<ModelList> {
     return this.request("/models", { method: "GET" });
+  }
+
+  async listPrompts(filters: PromptFilters = {}): Promise<{ apiVersion: string; count: number; prompts: PromptSummary[] }> {
+    const query = new URLSearchParams();
+    if (filters.category) query.set("category", filters.category);
+    if (filters.tag) query.set("tag", filters.tag);
+    if (filters.provider) query.set("provider", filters.provider);
+    const suffix = query.size ? `?${query.toString()}` : "";
+    return this.request(`/prompts${suffix}`, { method: "GET" });
+  }
+
+  async getPrompt(id: string): Promise<PromptDocument> {
+    return this.request(`/prompts/${encodeURIComponent(id)}`, { method: "GET" });
+  }
+
+  async renderPrompt(id: string, variables: Record<string, string>): Promise<RenderedPrompt> {
+    return this.request(`/prompts/${encodeURIComponent(id)}/render`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ variables })
+    });
   }
 
   async generate(request: ResponseRequest): Promise<WebLMLMResponse> {
