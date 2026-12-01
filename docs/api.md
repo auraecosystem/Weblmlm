@@ -10,6 +10,10 @@ Returns service health and whether an upstream LMLM provider is configured.
 
 Returns supported gateway execution modes and task families. Browser-local capabilities are discovered independently by the browser workbench.
 
+## GET /v1/models
+
+Returns registered model metadata. The initial repository returns an empty `models` array because no LMLM model artifacts have been registered yet.
+
 ## POST /v1/responses
 
 Request:
@@ -40,7 +44,7 @@ Forwards a chat-compatible request to the configured provider.
 }
 ```
 
-Common status codes: 400 invalid JSON/request, 404 unknown route, 502 upstream failure, 503 provider not configured.
+Common status codes: 400 invalid JSON/path, 403 invalid static path, 404 unknown route, 502 upstream failure, 503 provider not configured.
 
 ## Authentication
 
