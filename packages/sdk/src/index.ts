@@ -22,6 +22,11 @@ export interface WebLMLMResponse {
   [key: string]: unknown;
 }
 
+export interface ModelList {
+  models: Array<Record<string, unknown>>;
+  note?: string;
+}
+
 /** Minimal typed client for a WebLMLM-compatible gateway.
  * Do not embed privileged server API keys in browser applications.
  */
@@ -38,6 +43,10 @@ export class WebLMLM {
 
   async capabilities(): Promise<Record<string, unknown>> {
     return this.request("/capabilities", { method: "GET" });
+  }
+
+  async listModels(): Promise<ModelList> {
+    return this.request("/models", { method: "GET" });
   }
 
   async generate(request: ResponseRequest): Promise<WebLMLMResponse> {
