@@ -31,7 +31,7 @@ test("gateway exposes health and capabilities and reports missing provider hones
   assert.ok(capabilities.execution.includes("browser-local"));
   assert.equal(capabilities.providerConfigured, false);
 
-  const inferenceResponse = await fetch(`${base}/v1/responses`, {
+  const modelsResponse = await fetch(`${base}/v1/models`);\n  assert.equal(modelsResponse.status, 200);\n  assert.deepEqual((await modelsResponse.json()).models, []);\n\n  const inferenceResponse = await fetch(`${base}/v1/responses`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ input: "test" })
