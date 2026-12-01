@@ -49,3 +49,31 @@ Common status codes: 400 invalid JSON/path, 403 invalid static path, 404 unknown
 ## Authentication
 
 The development gateway does not yet implement end-user authentication. The optional upstream key is configured server-side as `LMLM_API_KEY`; it is never exposed to the client. Production authentication, tenant isolation, quotas and authorization are required before public deployment.
+
+## Prompt registry (APS-1.0)
+
+WebLMLM vendors a reviewed APS registry snapshot at `prompts/registry.json`. It does not fetch prompt content from GitHub at runtime.
+
+### GET /v1/prompts
+
+Returns prompt metadata. Optional filters: `category`, `tag`, and `provider`.
+
+### GET /v1/prompts/:id
+
+Returns one prompt including its body, declared variables, source path, version, and source checksum.
+
+### POST /v1/prompts/:id/render
+
+Request:
+
+```json
+{
+  "variables": {
+    "objective": "Design a local tokenizer runtime."
+  }
+}
+```
+
+Returns a rendered `input` string. Missing required variables, undeclared variables, non-string values, and oversized values are rejected.
+
+Rendering is not inference. Pass the returned input to `POST /v1/responses` to invoke a configured LMLM-compatible provider. The existing provider configuration and execution policy remain authoritative.
