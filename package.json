@@ -1,6 +1,6 @@
 {
   "name": "weblmlm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Web access and developer platform for the LMLM inbuilt model runtime",
@@ -11,10 +11,11 @@
     "server": "node server/index.mjs",
     "test": "node --test"
   },
+  "dependencies": {
+    "@auraecosystem/awesome-ai-prompts": "github:auraecosystem/Awesome-ai-prompt#5a7f8ccaea0e3766923fa72503d8c3e3691279e0"
+  },
   "devDependencies": {
     "vite": "^6.4.1"
   },
-  "engines": {
-    "node": ">=20"
-  }
+  "engines": { "node": ">=20" }
 }
