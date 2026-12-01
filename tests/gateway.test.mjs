@@ -11,14 +11,18 @@ const base = `http://127.0.0.1:${port}`;
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 40; attempt++) {
-    try { return await fetch(`${base}/v1/health`); }
-    catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
+    try {
+      return await fetch(`${base}/v1/health`);
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
   }
   throw new Error("Gateway did not start in time.");
 }
 
-test("gateway exposes health and capabilities and reports missing provider honestly", async (t) => {
+test("gateway exposes health, capabilities, empty model registry, and missing-provider behavior", async (t) => {
   t.after(() => child.kill("SIGTERM"));
+
   const healthResponse = await waitForServer();
   assert.equal(healthResponse.status, 200);
   const health = await healthResponse.json();
@@ -31,7 +35,11 @@ test("gateway exposes health and capabilities and reports missing provider hones
   assert.ok(capabilities.execution.includes("browser-local"));
   assert.equal(capabilities.providerConfigured, false);
 
-  const modelsResponse = await fetch(`${base}/v1/models`);\n  assert.equal(modelsResponse.status, 200);\n  assert.deepEqual((await modelsResponse.json()).models, []);\n\n  const inferenceResponse = await fetch(`${base}/v1/responses`, {
+  const modelsResponse = await fetch(`${base}/v1/models`);
+  assert.equal(modelsResponse.status, 200);
+  assert.deepEqual((await modelsResponse.json()).models, []);
+
+  const inferenceResponse = await fetch(`${base}/v1/responses`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ input: "test" })
