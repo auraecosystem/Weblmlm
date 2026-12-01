@@ -50,15 +50,17 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (url.pathname.startsWith("/v1/prompts/")) {
+    const renderRoute = url.pathname.endsWith("/render");
+    const promptPath = renderRoute ? url.pathname.slice(0, -"/render".length) : url.pathname;
     let promptId;
-    try { promptId = decodeURIComponent(url.pathname.slice("/v1/prompts/".length)); }
+    try { promptId = decodeURIComponent(promptPath.slice("/v1/prompts/".length)); }
     catch { return send(res, 400, { error: { code: "invalid_prompt_id", message: "Malformed prompt identifier." } }); }
     if (!promptId || promptId.includes("/")) return send(res, 400, { error: { code: "invalid_prompt_id", message: "Invalid prompt identifier." } });
     try {
       const prompt = await getPrompt(promptId);
       if (!prompt) return send(res, 404, { error: { code: "prompt_not_found", message: "Prompt not found." } });
       if (req.method === "GET") return send(res, 200, prompt);
-      if (req.method === "POST" && url.pathname.endsWith("/render")) {
+      if (req.method === "POST" && renderRoute) {
         const payload = await readBody(req);
         const rendered = renderPrompt(prompt, payload.variables || {});
         return send(res, 200, { id: prompt.id, version: prompt.version, input: rendered });
