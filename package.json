@@ -12,7 +12,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@auraecosystem/awesome-ai-prompts": "github:auraecosystem/Awesome-ai-prompt#5a7f8ccaea0e3766923fa72503d8c3e3691279e0"
+    "@auraecosystem/awesome-ai-prompts": "https://codeload.github.com/auraecosystem/Awesome-ai-prompt/tar.gz/5a7f8ccaea0e3766923fa72503d8c3e3691279e0"
   },
   "devDependencies": {
     "vite": "^6.4.1"
