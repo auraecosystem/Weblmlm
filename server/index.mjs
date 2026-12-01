@@ -1,9 +1,9 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const port = Number(process.env.PORT || 8787);
 const allowedOrigin = process.env.WEBLMLM_CORS_ORIGIN || "http://localhost:5173";
 const providerUrl = process.env.LMLM_PROVIDER_URL;
@@ -32,6 +32,9 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/v1/capabilities" && req.method === "GET") {
     return send(res, 200, { service: "weblmlm", execution: ["browser-local", ...(providerUrl ? ["remote-provider"] : [])], providerConfigured: Boolean(providerUrl), tasks: ["responses", "chat.completions"] });
   }
+  if (url.pathname === "/v1/models" && req.method === "GET") {
+    return send(res, 200, { models: [], note: "No LMLM model artifacts are registered in this repository yet." });
+  }
   if ((url.pathname === "/v1/responses" || url.pathname === "/v1/chat/completions") && req.method === "POST") {
     if (!providerUrl) return send(res, 503, { error: { code: "provider_not_configured", message: "No LMLM inference provider is configured. Set LMLM_PROVIDER_URL on the server." } });
     try {
@@ -52,9 +55,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method !== "GET" || url.pathname.startsWith("/v1/")) return send(res, 404, { error: { code: "not_found", message: "Route not found." } });
-  const pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
-  const filePath = normalize(join(root, pathname));
-  if (!filePath.startsWith(root)) return send(res, 403, { error: { code: "forbidden", message: "Invalid path." } });
+  let pathname;
+  try { pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname); }
+  catch { return send(res, 400, { error: { code: "bad_path", message: "Malformed URL path." } }); }
+  const filePath = resolve(root, `.${pathname}`);
+  const relativePath = relative(root, filePath);
+  if (relativePath === ".." || relativePath.startsWith(`..${sep}`) || resolve(filePath) === resolve(root, "..")) {
+    return send(res, 403, { error: { code: "forbidden", message: "Invalid path." } });
+  }
   try {
     const data = await readFile(filePath);
     res.writeHead(200, { "content-type": mime[extname(filePath)] || "application/octet-stream" });
