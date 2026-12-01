@@ -2,6 +2,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getPrompt, listPrompts, renderPrompt } from "./prompt-registry.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const port = Number(process.env.PORT || 8787);
@@ -34,6 +35,40 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/v1/models" && req.method === "GET") {
     return send(res, 200, { models: [], note: "No LMLM model artifacts are registered in this repository yet." });
+  }
+
+  if (url.pathname === "/v1/prompts" && req.method === "GET") {
+    try {
+      const prompts = await listPrompts({
+        category: url.searchParams.get("category") || undefined,
+        tag: url.searchParams.get("tag") || undefined,
+        provider: url.searchParams.get("provider") || undefined
+      });
+      return send(res, 200, { apiVersion: "aps/v1", count: prompts.length, prompts });
+    } catch (error) {
+      return send(res, 500, { error: { code: "prompt_registry_error", message: "Prompt registry could not be loaded." } });
+    }
+  }
+  if (url.pathname.startsWith("/v1/prompts/")) {
+    let promptId;
+    try { promptId = decodeURIComponent(url.pathname.slice("/v1/prompts/".length)); }
+    catch { return send(res, 400, { error: { code: "invalid_prompt_id", message: "Malformed prompt identifier." } }); }
+    if (!promptId || promptId.includes("/")) return send(res, 400, { error: { code: "invalid_prompt_id", message: "Invalid prompt identifier." } });
+    try {
+      const prompt = await getPrompt(promptId);
+      if (!prompt) return send(res, 404, { error: { code: "prompt_not_found", message: "Prompt not found." } });
+      if (req.method === "GET") return send(res, 200, prompt);
+      if (req.method === "POST" && url.pathname.endsWith("/render")) {
+        const payload = await readBody(req);
+        const rendered = renderPrompt(prompt, payload.variables || {});
+        return send(res, 200, { id: prompt.id, version: prompt.version, input: rendered });
+      }
+    } catch (error) {
+      const clientError = error instanceof TypeError || /Missing required|Unknown prompt variable|exceeds 100 KB/.test(error.message);
+      return send(res, clientError ? 400 : 500, {
+        error: { code: clientError ? "invalid_prompt_variables" : "prompt_registry_error", message: error.message }
+      });
+    }
   }
   if ((url.pathname === "/v1/responses" || url.pathname === "/v1/chat/completions") && req.method === "POST") {
     if (!providerUrl) return send(res, 503, { error: { code: "provider_not_configured", message: "No LMLM inference provider is configured. Set LMLM_PROVIDER_URL on the server." } });
